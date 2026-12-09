@@ -2,7 +2,7 @@
 name: autter-runtime-setup
 description: Set up repository-scoped Autter Runtime using application instrumentation, request summaries, coded errors, error stacks, source maps, operation logging, external log providers, or both. Check installed and deployed capabilities, configure services, and verify stored evidence, analysis, and eligible draft fixes. Links errors to their release, commit and pull request, and can be driven end to end through the Autter MCP server.
 metadata:
-  version: "1.12.0"
+  version: "1.13.0"
   author: autter
   tags: [autter, telemetry, observability, opentelemetry, otlp, llm, setup, onboarding, claude-md, agents-md, conventions, requests, errors, releases, mcp]
 ---
@@ -632,6 +632,21 @@ ingester counts a caught error as a failed request.
   response changes).
 - **Relays:** `@autter/runtime-node` and `@autter/runtime-next` 1.9.0 relays
   find each visitor on any host by default (`trustProxy: "auto"`, Step 3c).
+
+#### Real users: behaviour steps, goals, consent and walk settings (Runtime 1.25.0)
+
+`@autter/runtime-browser` 1.12.0 sends a behaviour step on every route
+change, on by default, and needs ingester 1.22.0 first (upgrade a
+self-hosted ingester before the SDK). Steps feed real journeys, device
+shares and visitor groups for the product walk. When the user wants that,
+or you upgrade a browser app to 1.12.0, hand the browser part to the
+`autter-real-users-setup` skill: it names goals with `trackGoal`, wires
+consent to the existing banner, points the user to the test account for
+walks and the preview and production settings, and verifies each step.
+Mention in the hand-off that steps are on by default and can be turned off
+with `captureBehavior: false`. Never claim journeys, devices or visitor
+groups are live from a package version: they need at least 100 sessions with
+steps over at least 7 days.
 
 ### 3c. Prefer the relay pattern when a service has both a frontend and a backend
 
