@@ -1089,7 +1089,7 @@ Tell the user, concisely:
 - Which services have attack detection on, which proxy setting still has to be
   made for it to see visitors, that the privacy notice should mention it (it
   records a keyed hash of each visitor's address, never the address; suggested
-  text at `https://docs.autter.dev/runtime/attack-detection`), and that removing
+  text at `https://autter.dev/docs/runtime/attack-detection`), and that removing
   the option or setting `AUTTER_ATTACK_DETECTION=off` turns it off.
 - Which services throw coded errors, which catalogs were added, and which are
   pending an SDK or ingester upgrade.

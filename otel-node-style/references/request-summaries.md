@@ -124,7 +124,7 @@ only with addresses the user gives you.
 - that attack detection is on, and for which services;
 - that the hash still singles out one visitor, so their privacy notice should
   mention it. Suggested text and details:
-  `https://docs.autter.dev/runtime/attack-detection`. Don't edit a privacy
+  `https://autter.dev/docs/runtime/attack-detection`. Don't edit a privacy
   notice or other legal text yourself unless the user asks;
 - how to turn it off: remove the option, or set `AUTTER_ATTACK_DETECTION=off`
   and restart.

@@ -242,7 +242,7 @@ MIDDLEWARE = ["attack_detection.AttackDetectionDjango", ...]
   alone and name it in the hand-off: no visitor is recorded until it is right.
 - In the hand-off, tell the user that it records a keyed hash of the visitor's
   address, never the address, and that their privacy notice should mention it
-  (`https://docs.autter.dev/runtime/attack-detection` has suggested text). To
+  (`https://autter.dev/docs/runtime/attack-detection` has suggested text). To
   turn it off, remove the middleware or set `AUTTER_ATTACK_DETECTION=off` and
   restart.
 

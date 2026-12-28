@@ -270,7 +270,7 @@ response formats are left alone unless the user agrees to
 [request summaries setup](otel-node-style/references/request-summaries.md).
 
 In a **new** setup the skills also turn on
-[attack detection](https://docs.autter.dev/runtime/attack-detection): Autter
+[attack detection](https://autter.dev/docs/runtime/attack-detection): Autter
 opens an incident when one visitor behaves like an attacker. It records a keyed
 hash of each visitor's address, never the address, and the agent tells you to
 mention that in your privacy notice. Apps that already had request summaries are

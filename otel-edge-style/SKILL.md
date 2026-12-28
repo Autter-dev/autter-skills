@@ -154,7 +154,7 @@ only mention the option.
 
 It records a keyed hash of the visitor's address, never the address. In the
 hand-off, tell the user that their privacy notice should mention it
-(`https://docs.autter.dev/runtime/attack-detection` has suggested text), and
+(`https://autter.dev/docs/runtime/attack-detection` has suggested text), and
 that removing the option, or `AUTTER_ATTACK_DETECTION=off` in the environment,
 turns it off.
 
