@@ -86,12 +86,13 @@ that tool need a newer Node (22.20 or later) and list every installed folder.
 
 | Skill | Version | Runtime it targets |
 | --- | --- | --- |
-| `autter-runtime-setup` | 1.13.0 | all of the below |
+| `autter-runtime-setup` | 1.14.0 | all of the below |
 | `autter-real-users-setup` | 1.0.0 | `@autter/runtime-browser` 1.12.0+ and ingester 1.22.0+ (`@autter/runtime-next` 1.13.0+ for consent in Next.js) |
-| `otel-node-style` | 1.8.0 | `@autter/runtime-node` / `@autter/runtime-next` 1.9.0+ for caught errors, `runtimeContext.degraded`, `withAutter(handler)` and error pages (1.6.0 for error hooks, 1.5.0 for request summaries and codes, 1.4.0 for operations only); `@autter/runtime-cli` 1.3.0 for server source maps |
-| `otel-edge-style` | 1.3.0 | `@autter/runtime-edge` 1.0.0+ (1.3.0 for request counts, 1.4.0 for caught errors and `rt.degraded`), `@autter/runtime-next/edge` 1.5.0+ |
+| `otel-node-style` | 1.9.0 | `@autter/runtime-node` 1.24.0+ / `@autter/runtime-next` 1.16.0+ for attack detection, 1.9.0+ for caught errors, `runtimeContext.degraded`, `withAutter(handler)` and error pages (1.6.0 for error hooks, 1.5.0 for request summaries and codes, 1.4.0 for operations only); `@autter/runtime-cli` 1.3.0 for server source maps |
+| `otel-edge-style` | 1.4.0 | `@autter/runtime-edge` 1.0.0+ (1.9.0 for attack detection, 1.3.0 for request counts, 1.4.0 for caught errors and `rt.degraded`), `@autter/runtime-next/edge` 1.5.0+ |
 | `otel-browser-style` | 1.6.0 | `@autter/runtime-browser` 1.6.0+ (1.8.0 for caught `console.error` errors, 1.4.0 for coded errors and request ids) |
-| `otel-python-style`, `otel-go-rust-style`, `otel-generic-style` | 1.5.0 | OTel SDKs + ingester 1.5.0+ |
+| `otel-python-style` | 1.6.0 | OTel SDK + ingester 1.5.0+ (1.23.0+ for attack detection) |
+| `otel-go-rust-style`, `otel-generic-style` | 1.5.0 | OTel SDKs + ingester 1.5.0+ |
 | `autter-runtime-errors` | 1.1.0 | runtime-node/next 1.5.0+ (1.9.0 for the `logged-catch` fix) |
 | `autter-runtime-logs` | 1.0.0 | runtime-node/next 1.5.0+ |
 
@@ -267,6 +268,14 @@ check through the public `/v1/compat` endpoint. Existing error handlers and
 response formats are left alone unless the user agrees to
 `autterErrorResponse()`. See
 [request summaries setup](otel-node-style/references/request-summaries.md).
+
+In a **new** setup the skills also turn on
+[attack detection](https://docs.autter.dev/runtime/attack-detection): Autter
+opens an incident when one visitor behaves like an attacker. It records a keyed
+hash of each visitor's address, never the address, and the agent tells you to
+mention that in your privacy notice. Apps that already had request summaries are
+left as they are. To turn it off, remove the option or set
+`AUTTER_ATTACK_DETECTION=off`.
 
 ## Readable stacks, breadcrumbs, trace links and server errors
 

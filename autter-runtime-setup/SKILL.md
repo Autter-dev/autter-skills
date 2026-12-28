@@ -2,7 +2,7 @@
 name: autter-runtime-setup
 description: Set up repository-scoped Autter Runtime using application instrumentation, request summaries, coded errors, error stacks, source maps, operation logging, external log providers, or both. Check installed and deployed capabilities, configure services, and verify stored evidence, analysis, and eligible draft fixes. Links errors to their release, commit and pull request, and can be driven end to end through the Autter MCP server.
 metadata:
-  version: "1.13.0"
+  version: "1.14.0"
   author: autter
   tags: [autter, telemetry, observability, opentelemetry, otlp, llm, setup, onboarding, claude-md, agents-md, conventions, requests, errors, releases, mcp]
 ---
@@ -390,6 +390,13 @@ it as part of setup without waiting to be asked:
   skill's request summaries reference. Ignore probe and metrics paths, since
   summaries are never sampled. Do not replace the app's error handler or
   response format without the user's go-ahead.
+- **Attack detection, in new setups only.** When you add the request boundary
+  for the first time, turn on `attackDetection` with it (Node 1.24.0+, Next.js
+  1.16.0+, edge 1.9.0+; Python copies `attack_detection.py`), as the style skill
+  describes. It opens an incident when one visitor behaves like an attacker. It
+  records a keyed hash of each visitor's address, so the user must hear about it
+  in the hand-off. Never add it unasked to an app that already had a request
+  boundary.
 - Other languages have no Autter package for this. A request summary is an
   OTLP log record on `/v1/logs` with `autter.event.type=operation`,
   `autter.operation.kind=request`, `autter.operation.name` (`METHOD /route`),
@@ -1079,6 +1086,11 @@ Tell the user, concisely:
   paths are ignored, and what is not covered (Pages Router API routes, server
   actions, Koa or non-Node services without a request middleware). Name the
   Requests view as pending when the ingester or SDK is older than 1.5.0.
+- Which services have attack detection on, which proxy setting still has to be
+  made for it to see visitors, that the privacy notice should mention it (it
+  records a keyed hash of each visitor's address, never the address; suggested
+  text at `https://docs.autter.dev/runtime/attack-detection`), and that removing
+  the option or setting `AUTTER_ATTACK_DETECTION=off` turns it off.
 - Which services throw coded errors, which catalogs were added, and which are
   pending an SDK or ingester upgrade.
 - Which services got server error hooks and through which hook, which

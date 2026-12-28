@@ -2,7 +2,7 @@
 name: otel-edge-style
 description: Wire Autter Runtime into edge and fetch-only runtimes (Cloudflare Workers, Vercel Edge and Next.js middleware, Deno, Bun) with @autter/runtime-edge. Add request summaries and coded errors, count caught errors and mark deliberate fallbacks, bind the server key by name, flush with waitUntil, upload Worker source maps, and verify stored evidence.
 metadata:
-  version: "1.3.0"
+  version: "1.4.0"
   tags: [autter, telemetry, edge, cloudflare-workers, vercel-edge, nextjs-middleware, deno, bun, requests, errors]
   author: autter
 ---
@@ -138,8 +138,25 @@ Deno.serve(handler);                 // Bun: Bun.serve({ fetch: handler })
 | `ignore` | `[]` | path globs not summarised (`*` one segment, `**` any depth): health checks only |
 | `routeOf(request)` | pathname with ids → `:id` | return the route template for `http.route` and the summary name |
 | `requestIdHeader` | `x-request-id` | honoured if it matches `^[\w.-]{8,128}$`, else a UUID; echoed, and added to `Access-Control-Expose-Headers` when the response has CORS headers |
+| `attackDetection` | `false` | runtime-edge **1.9.0+**, runtime-next **1.16.0+**. In a **new** setup, set it to `true`. See below |
 | `errorResponse` | `false` | answer thrown errors with `toClientError` JSON instead of rethrowing |
 | `minLevel`, `console`, `redactAttributes`, `maxQueue` | `debug`, `false`, `true`, `200` | plain-message filter, JSON console lines, redaction, per-isolate buffer (1 MiB cap) |
+
+### Attack detection (new setups)
+
+When you wrap a handler for the first time, add `attackDetection: true` to the
+options. Autter can then open an incident when one visitor behaves like an
+attacker; nobody is blocked. Cloudflare Workers and Vercel need nothing else.
+On Deno, Bun or your own host, pass
+`attackDetection: { clientAddress: (request) => … }` with a header that the host
+always overwrites. If the handler was already wrapped, leave it as it is and
+only mention the option.
+
+It records a keyed hash of the visitor's address, never the address. In the
+hand-off, tell the user that their privacy notice should mention it
+(`https://docs.autter.dev/runtime/attack-detection` has suggested text), and
+that removing the option, or `AUTTER_ATTACK_DETECTION=off` in the environment,
+turns it off.
 
 ## 4. Coded errors and responses
 

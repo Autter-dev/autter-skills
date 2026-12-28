@@ -2,7 +2,7 @@
 name: otel-node-style
 description: Wire Autter Runtime into Node.js, Next.js and edge runtimes using the official packages. Check installed support, keep server error stacks, count caught errors and mark deliberate fallbacks, add Next.js onRequestError, withAutter and error pages, mount request summaries, add coded errors and operations, upload server source maps, configure logs, and verify errors, usage, requests, and LLM tracing.
 metadata:
-  version: "1.8.0"
+  version: "1.9.0"
   tags: [autter, telemetry, nodejs, nextjs, express, fastify, koa, edge, opentelemetry, llm, logging, requests, errors, breadcrumbs]
   author: autter
 ---
@@ -35,6 +35,7 @@ diagnostic logs, operations or request summaries, and
 | `runtimeLogger`, `withRuntimeOperation` | runtime-node/next **1.4.0+**, ingester 1.4.0+ |
 | Request summaries, `runtimeContext`, coded errors, `fork`/carrier, sinks, `/testing`, `initAutterLogging` | runtime-node/next **1.5.0+**, ingester **1.5.0+** |
 | Caught errors counted by default, `runtimeContext.degraded`, Next.js `withAutter(handler)` and error-page reporting | runtime-node/next **1.9.0+** (runtime-edge 1.4.0+), ingester **1.11.0+** |
+| Attack detection (`attackDetection`) | runtime-node **1.24.0+**, runtime-next **1.16.0+**, ingester **1.23.0+** |
 | Readable stacks from bundled servers (tsup, esbuild, Vite SSR, webpack Node, `.next/server`) | runtime-cli **1.3.0+**, ingester **1.11.0+** |
 
 Neither `latest` nor a package version in the source establishes that a
@@ -171,10 +172,16 @@ probe and metrics paths, which are never sampled:
 ```js
 const { autterRequests } = require("@autter/runtime-node");
 
-app.use(autterRequests({ ignore: ["/healthz", "/metrics"] })); // Express, Connect, NestJS (Express)
-// Fastify: app.register(autterFastify, { ignore: ["/healthz"] });
-// fetch-style handlers (Hono on Node, Remix): withRuntimeRequest(handler)
+// Express, Connect, NestJS (Express)
+app.use(autterRequests({ ignore: ["/healthz", "/metrics"], attackDetection: true }));
+// Fastify: app.register(autterFastify, { ignore: ["/healthz"], attackDetection: true });
+// fetch-style handlers (Hono on Node, Remix): withRuntimeRequest(handler, { attackDetection: { clientAddress } })
 ```
+
+`attackDetection` is part of a **new** setup. It needs the app to see each
+visitor's own address, and a line in the privacy notice: follow
+[Attack detection](references/request-summaries.md#attack-detection-new-setups).
+In an app that already had a request boundary, don't add it unasked.
 
 Each request produces one summary with route, status, outcome, duration and
 an `x-request-id` header (honoured when inbound, generated otherwise). Keep the

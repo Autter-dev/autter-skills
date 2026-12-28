@@ -81,6 +81,54 @@ export const POST = withRuntimeRequest(async (request: Request) => {
   `initAutterServer` so a second NodeSDK is never started; the request
   middleware works the same way. Never call both.
 
+## Attack detection (new setups)
+
+With `attackDetection`, each summary carries a keyed hash of the visitor's
+address, so Autter can open an incident when one visitor behaves like an
+attacker. It never blocks anyone.
+
+- **New setup** (you are adding the request boundary now): turn it on.
+- **Existing setup** (the app already had a request boundary, or you are only
+  upgrading the SDK): leave it as it is. Mention the option in the hand-off and
+  add it when the user asks.
+- The user can say no at any time: leave the option out.
+
+It needs `@autter/runtime-node` 1.24.0, `@autter/runtime-next` 1.16.0 or
+`@autter/runtime-edge` 1.9.0, or later, and ingester 1.23.0. Check
+`/v1/compat?features=attack_detection`. On an older SDK, upgrade it or leave
+the option out and report it as pending.
+
+**The app must see each visitor's own address.** Find out what is in front of
+the app from the repo (Dockerfile, Terraform, Kubernetes ingress, host config,
+README). Never guess a proxy setting: a wrong one lets a visitor make up their
+address, and in Express it also changes `req.ip` and `req.protocol` for the
+app's own code.
+
+| Framework | What to set |
+| --- | --- |
+| Express, NestJS (Express) | Keep an existing `trust proxy`. If there is none and you know the number of proxies, `app.set("trust proxy", <number>)` |
+| Fastify | Keep an existing `trustProxy`. If there is none, `trustProxy` with the proxies' addresses |
+| Next.js route handlers, Hono, Remix | `attackDetection: { clientAddress: (request) => request.headers.get("x-real-ip") }` on Vercel; elsewhere the header the host always overwrites |
+| No proxy in front | `attackDetection: { clientAddress: (req) => req.socket.remoteAddress }` (Node request frameworks) |
+
+If you can't tell, set `attackDetection: true` and leave the proxy setting
+alone. The SDK then records no visitor and logs one warning when it sees a
+proxy it can't look behind. Say in the hand-off which setting is missing.
+
+Options: `signInPaths` for the app's own login routes that are not named like
+`/login` or `/signin`, and `allow` for the user's office or security scanner,
+only with addresses the user gives you.
+
+**Tell the user, in the hand-off:**
+
+- that attack detection is on, and for which services;
+- that the hash still singles out one visitor, so their privacy notice should
+  mention it. Suggested text and details:
+  `https://docs.autter.dev/runtime/attack-detection`. Don't edit a privacy
+  notice or other legal text yourself unless the user asks;
+- how to turn it off: remove the option, or set `AUTTER_ATTACK_DETECTION=off`
+  and restart.
+
 ## Error responses (ask first)
 
 `autterErrorResponse()` (Express, mounted last) and `toClientError(err,
