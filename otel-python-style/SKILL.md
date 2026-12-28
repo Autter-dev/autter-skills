@@ -2,7 +2,7 @@
 name: otel-python-style
 description: Wire Autter Runtime into Python backends (Django, FastAPI, Flask, Celery, plain WSGI/ASGI) with the standard OpenTelemetry SDK and Runtime's copied autter_tracing.py, which keeps every error even under head sampling. Configure errors with codes, usage, LLM tracing, optional OTLP logs and request summaries; verify exporters and stored evidence.
 metadata:
-  version: "1.5.0"
+  version: "1.6.0"
   tags: [autter, telemetry, python, fastapi, flask, django, celery, opentelemetry, llm, logging, requests, errors]
   author: autter
 ---
@@ -210,6 +210,41 @@ async def autter_requests(request, call_next):
 - Cross-origin browser clients need `Access-Control-Expose-Headers:
   x-request-id` in the CORS config to read the id.
 - Never add bodies, headers, emails or tokens to the summary attributes.
+
+## Attack detection (new setups)
+
+When you set up Runtime in a web app for the first time, also copy
+[`attack_detection.py`](https://github.com/Autter-dev/autter-runtime/blob/main/adapters/python/attack_detection.py)
+next to `redact.py` and add its middleware. It lets Autter open an incident when
+one visitor behaves like an attacker, and never blocks anyone. It needs ingester
+1.23.0. If the app already had Runtime, don't add it unasked.
+
+```python
+# FastAPI and Starlette: add it last, so that it sees every request
+from attack_detection import AttackDetectionASGI
+app.add_middleware(AttackDetectionASGI)
+
+# Flask
+from attack_detection import AttackDetectionWSGI
+app.wsgi_app = AttackDetectionWSGI(app.wsgi_app)
+
+# Django: first in MIDDLEWARE
+MIDDLEWARE = ["attack_detection.AttackDetectionDjango", ...]
+```
+
+- It sends its own request summary for each request. If the app already sends
+  summaries (`autter.operation.kind=request`, as above), use only one of the
+  two, or every request is counted twice.
+- The app must see each visitor's own address: `uvicorn --proxy-headers
+  --forwarded-allow-ips`, werkzeug's `ProxyFix`, or
+  `AUTTER_CLIENT_ADDRESS_HEADER` for Django. Read what is in front of the app
+  from the repo and never guess. If you can't tell, leave the proxy setting
+  alone and name it in the hand-off: no visitor is recorded until it is right.
+- In the hand-off, tell the user that it records a keyed hash of the visitor's
+  address, never the address, and that their privacy notice should mention it
+  (`https://autter.dev/docs/runtime/attack-detection` has suggested text). To
+  turn it off, remove the middleware or set `AUTTER_ATTACK_DETECTION=off` and
+  restart.
 
 ## Endpoint regression requirements
 
