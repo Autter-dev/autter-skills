@@ -1,6 +1,14 @@
 ---
 name: autter-real-users-setup
-description: Set up Autter's real-users features in a web app end to end and check each step: install or upgrade the Runtime browser SDK for the app's framework, initialise it so it sends behaviour steps, name three to five goals with trackGoal, wire consent to the existing cookie banner, point the user to the test account the product walk signs in with, set the preview and production address settings, then verify. Use after or together with autter-runtime-setup, when the user wants Autter to learn how people use the app, walk their pull requests the way real visitors do, or compare a pull request with production.
+description: >-
+  Set up Autter's real-users features in a web app end to end and check each
+  step: install or upgrade the Runtime browser SDK for the app's framework,
+  initialise it so it sends behaviour steps, name three to five goals with
+  trackGoal, wire consent to the existing cookie banner, point the user to the
+  test account the product walk signs in with, set the preview and production
+  address settings, then verify. Use after or together with autter-runtime-setup,
+  when the user wants Autter to learn how people use the app, walk their pull
+  requests the way real visitors do, or compare a pull request with production.
 metadata:
   version: "1.0.0"
   author: autter
